@@ -9042,5 +9042,432 @@ sched();
 setTimeout(fixFirst, 0); setTimeout(fixFirst, 1200); setTimeout(fixFirst, 3000);
 })();
 </script>
+<style id="b19css">
+.b19g{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.b19g{grid-template-columns:1fr 1fr}}
+.b19o{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.b19lg{width:88px;height:64px;flex:0 0 auto;background:#fff;border:1px solid rgba(128,128,128,.28);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box}
+.b19lg img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.b19i{flex:1;min-width:130px}
+.b19i b{display:block;font-size:1.08rem;overflow-wrap:anywhere;line-height:1.6}
+.b19i .mut{display:block;font-size:.88rem;line-height:1.7;overflow-wrap:anywhere}
+.b19b{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.b19h{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.b19h h2{margin:0;font-size:1.4rem}
+.b19hint{font-size:.9rem;line-height:1.9;margin:0 0 14px}
+.b19r{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.2)}
+.b19r:last-child{border-bottom:0}
+.b19av{width:40px;height:40px;border-radius:50%;flex:0 0 auto;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--blue);font-weight:700;font-size:.9rem}
+.b19av img{width:100%;height:100%;object-fit:cover;display:block}
+.b19bx textarea{width:100%;min-height:84px;direction:ltr;text-align:left;box-sizing:border-box}
+.b19res{margin-top:10px;font-size:.92rem;line-height:1.9;overflow-wrap:anywhere}
+.b19fl{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.b19fl button{flex:0 0 auto}
+.b19f .fl{margin-top:12px}
+.b19pv{display:flex;align-items:center;gap:12px;margin-top:6px}
+.b19pv .b19lg{width:96px;height:70px}
+.b19pv input{flex:1;min-width:0}
+</style>
+<script>
+(() => {
+'use strict';
+// ===== الدفعة 19 (أ): صفحة المنظمات العالمية في الإدارة =====
+if (typeof render !== 'function' || typeof sb === 'undefined' || typeof drawShell !== 'function' || typeof ic !== 'function' || typeof drawMenu !== 'function' || typeof main === 'undefined') return;
+if (sb.__b19) return;
+sb.__b19 = true;
+const FR = () => { try { return localStorage.getItem('lst_lang') === 'fr'; } catch (e) { return false; } };
+const T = {
+  menu: ['🌐 المنظمات العالمية', '🌐 Organisations internationales'], tab: ['المنظمات', 'Organisations'],
+  pill: ['الإدارة', 'Administration'], h1: ['المنظمات والأندية العالمية', 'Organisations et clubs internationaux'],
+  sub: ['أضف منظمة بشعارها، ثم اربط بها الأعضاء ليظهر شعارها على بطاقة العضوية بجانب شعار LST.', 'Ajoutez une organisation avec son logo, puis liez-y des membres : son logo apparaît sur leur carte à côté du logo LST.'],
+  back: ['← لوحة الإدارة', '← Administration'], backO: ['← المنظمات', '← Organisations'],
+  addOrg: ['＋ إضافة منظمة', '＋ Ajouter une organisation'], hint: ['يظهر على كل بطاقة حتى 3 شعارات. الشعار يقص من الحواف البيضاء تلقائيا.', 'Jusqu’à 3 logos par carte. Les marges blanches du logo sont rognées automatiquement.'],
+  none: ['لم تضف أي منظمة بعد.', 'Aucune organisation pour le moment.'], noMem: ['لا أعضاء', 'Aucun membre'],
+  nMem: [n => n + ' عضو', n => n + (n > 1 ? ' membres' : ' membre')],
+  members: ['الأعضاء', 'Membres'], edit: ['تعديل', 'Modifier'], del: ['حذف', 'Supprimer'],
+  newT: ['＋ منظمة جديدة', '＋ Nouvelle organisation'], editT: ['✎ تعديل المنظمة', '✎ Modifier l’organisation'],
+  fName: ['اسم المنظمة', 'Nom de l’organisation'], fLogo: ['الشعار', 'Logo'], fSort: ['الترتيب', 'Ordre'], save: ['حفظ', 'Enregistrer'], saving: ['جار الحفظ…', 'Enregistrement…'],
+  needLogo: ['اختر صورة الشعار', 'Choisissez le logo'], badName: ['اكتب الاسم (حرفان على الأقل)', 'Saisissez le nom (2 caractères minimum)'],
+  saved: ['تم الحفظ ✓', 'Enregistré ✓'], deleted: ['تم الحذف', 'Supprimé'],
+  confDel: ['حذف هذه المنظمة؟ سيختفي شعارها من بطاقات كل أعضائها.', 'Supprimer cette organisation ? Son logo disparaîtra des cartes.'],
+  bulkT: ['إضافة بأرقام البطاقات', 'Ajouter par numéros de carte'], bulkH: ['الصق أرقام بطاقات الأعضاء: رقم في كل سطر أو مفصولة بفاصلة.', 'Collez les numéros de carte : un par ligne ou séparés par des virgules.'],
+  bulkB: ['إضافة', 'Ajouter'], search: ['ابحث بالاسم أو رقم البطاقة…', 'Rechercher par nom ou numéro…'],
+  fAll: ['كل الأعضاء', 'Tous les membres'], fOn: ['المنخرطون فقط', 'Membres liés seulement'],
+  inO: ['منخرط', 'Membre'], add: ['إضافة', 'Ajouter'], rem: ['إزالة', 'Retirer'],
+  noRes: ['لا نتائج.', 'Aucun résultat.'], moreH: ['اكتب في البحث لعرض بقية الأعضاء.', 'Utilisez la recherche pour voir les autres membres.'],
+  rAdded: [n => 'تمت إضافة ' + n, n => n + ' ajouté(s)'], rAlready: [n => 'موجودون مسبقا: ' + n, n => 'déjà liés : ' + n],
+  rMissing: ['أرقام غير موجودة: ', 'Numéros introuvables : '], rPending: ['حسابات غير مقبولة بعد: ', 'Comptes non encore acceptés : '],
+  eAllow: ['غير مسموح لك بهذا الإجراء', 'Action non autorisée'], eSql: ['نفذ SQL الدفعة 19 أولا', 'Exécutez d’abord le SQL du lot 19'],
+  eMem: ['هذا الحساب ليس عضوا مقبولا', 'Ce compte n’est pas un membre accepté'], eNoCards: ['اكتب رقم بطاقة واحدا على الأقل', 'Saisissez au moins un numéro'],
+  eMany: ['الحد الأقصى 300 رقم في المرة', 'Maximum 300 numéros à la fois'], eLong: ['النص طويل جدا', 'Texte trop long'], eOrg: ['المنظمة غير موجودة', 'Organisation introuvable'],
+  eFail: ['تعذر التنفيذ، حاول مرة أخرى', 'Échec, réessayez'], eLoad: ['تعذر تحميل البيانات', 'Impossible de charger les données'],
+  eImg: ['تعذر قراءة الصورة', 'Image illisible'], eUp: ['تعذر رفع الشعار', 'Échec de l’envoi du logo']
+};
+const t = (k, a) => { const v = (T[k] || [k, k])[FR() ? 1 : 0]; return typeof v === 'function' ? v(a) : v; };
+const $id = id => document.getElementById(id);
+const asObj = x => typeof x === 'string' ? JSON.parse(x) : x;
+const SPH = /^https:\/\/[A-Za-z0-9.-]+\.supabase\.co\/storage\/v1\/object\/public\/(media|avatars)\/[A-Za-z0-9._\/-]+$/;
+const okU = u => SPH.test(u || '') ? u : '';
+const isAdm = () => typeof me !== 'undefined' && !!me && me.role === 'admin';
+const go = h => { if (typeof nav === 'function') return nav(h); location.hash = h; };
+const hero = (icon, pill, h1, sub) => '<section class="dark ph"><span class="pill">' + ic(icon, 18) + ' ' + esc(pill) + '</span><h1>' + esc(h1) + '</h1><p>' + esc(sub) + '</p></section>';
+const closeX = '<button class="ib" data-a="mx" style="position:absolute;left:14px;top:14px;font-size:1.2rem">✕</button>';
+const modalBox = html => { const m = $id('modal'); m.innerHTML = '<div class="box">' + closeX + '<div class="b19f">' + html + '</div></div>'; m.style.display = 'flex'; };
+const closeM = () => { const m = $id('modal'); if (m) m.style.display = 'none'; };
+const emsg = e => {
+  const m = (e && e.message) || '';
+  if (/not allowed/.test(m)) return t('eAllow');
+  if (/does not exist|schema cache|Could not find|PGRST202|42883|42P01/i.test(m)) return t('eSql');
+  if (/not a member/.test(m)) return t('eMem');
+  if (/no cards/.test(m)) return t('eNoCards');
+  if (/too many/.test(m)) return t('eMany');
+  if (/too long/.test(m)) return t('eLong');
+  if (/org not found/.test(m)) return t('eOrg');
+  return t('eFail');
+};
+const bump = () => { try { document.dispatchEvent(new Event('b19change')); } catch (e) {} };
+const ini = s => String(s || '').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase() || '?';
+
+// ===== رفع الشعار: قص الحواف البيضاء + خلفية بيضاء =====
+const loadImg = file => new Promise((res, rej) => {
+  const u = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { URL.revokeObjectURL(u); res(im); };
+  im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); };
+  im.src = u;
+});
+async function logoBlob(file) {
+  const im = await loadImg(file);
+  const k = Math.min(1, 900 / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    const i = (yy * w + xx) * 4;
+    if (d[i] < 238 || d[i + 1] < 238 || d[i + 2] < 238) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+  }
+  if (x1 < 0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, pad = Math.round(Math.max(bw, bh) * 0.06) + 2;
+  const s = Math.min(1, 600 / Math.max(bw + 2 * pad, bh + 2 * pad));
+  const o = document.createElement('canvas'); o.width = Math.max(1, Math.round((bw + 2 * pad) * s)); o.height = Math.max(1, Math.round((bh + 2 * pad) * s));
+  const y = o.getContext('2d'); y.fillStyle = '#fff'; y.fillRect(0, 0, o.width, o.height);
+  y.drawImage(c, x0, y0, bw, bh, Math.round(pad * s), Math.round(pad * s), Math.round(bw * s), Math.round(bh * s));
+  return new Promise((res, rej) => o.toBlob(b => b ? res(b) : rej(new Error('img')), 'image/jpeg', .92));
+}
+async function upLogo(file) {
+  let blob; try { blob = await logoBlob(file); } catch (e) { const er = new Error('img'); er.kind = 'img'; throw er; }
+  const path = me.id + '/org-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2)) + '.jpg';
+  const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' });
+  if (up.error) { const er = new Error('up'); er.kind = 'up'; throw er; }
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+
+// ===== صفحة المنظمات (للمشرف) =====
+let ORGS = [], ROS = [], ROSORG = null, F = { q: '', only: false };
+const orgById = id => ORGS.find(o => +o.id === +id) || null;
+const nTxt = n => n > 0 ? t('nMem', n) : t('noMem');
+const orgCard = o => '<div class="pan"><div class="b19o"><div class="b19lg">' + (okU(o.logo_url) ? '<img src="' + esc(o.logo_url) + '" alt="">' : '') + '</div>' +
+  '<div class="b19i"><b>' + esc(o.name) + '</b><span class="mut">' + esc(nTxt(+o.n || 0)) + '</span></div>' +
+  '<div class="b19b"><button type="button" class="btn navy sm" data-a="b19mem" data-id="' + o.id + '">' + esc(t('members')) + '</button>' +
+  '<button type="button" class="btn line sm" data-a="b19edit" data-id="' + o.id + '">' + esc(t('edit')) + '</button>' +
+  '<button type="button" class="btn no sm" data-a="b19del" data-id="' + o.id + '">' + esc(t('del')) + '</button></div></div></div>';
+async function loadOrgs() {
+  const r = await sb.rpc('intl_admin_orgs');
+  if (r.error) throw r.error;
+  ORGS = (asObj(r.data) || []);
+}
+const pageStart = v => {
+  if (typeof leaveChat === 'function') leaveChat();
+  const mn = $id('menu'); if (mn) mn.style.display = 'none'; closeM();
+  view = v; drawShell(); window.scrollTo(0, 0); const pb = $id('pinbar'); if (pb) pb.hidden = true;
+};
+async function pOrgs() {
+  pageStart('orgs');
+  main.innerHTML = hero('badge', t('pill'), t('h1'), t('sub')) +
+    '<div class="sec rt" style="padding-top:12px"><div class="b19h"><a class="btn line sm" href="#admin">' + esc(t('back')) + '</a><button type="button" class="btn gold sm" data-a="b19new">' + esc(t('addOrg')) + '</button></div>' +
+    '<p class="mut b19hint">' + esc(t('hint')) + '</p><div id="b19l">' + loader + '</div></div>';
+  try { await loadOrgs(); } catch (e) { const b = $id('b19l'); if (view === 'orgs' && b) b.innerHTML = '<div class="pan c mut">' + esc(emsg(e)) + '</div>'; return; }
+  drawOrgs();
+}
+function drawOrgs() {
+  const b = $id('b19l'); if (view !== 'orgs' || !b) return;
+  b.innerHTML = ORGS.length ? '<div class="b19g">' + ORGS.map(orgCard).join('') + '</div>' : '<div class="pan c mut">' + esc(t('none')) + '</div>';
+}
+
+// ===== نافذة إضافة وتعديل منظمة =====
+function orgModal(id) {
+  const o = id ? orgById(id) : null;
+  modalBox('<h3 style="margin:0 0 6px;padding-inline-end:36px">' + esc(t(o ? 'editT' : 'newT')) + '</h3><form id="b19form">' +
+    '<div class="fl">' + esc(t('fName')) + '</div><input name="n" required minlength="2" maxlength="80" value="' + esc(o ? o.name : '') + '">' +
+    '<div class="fl">' + esc(t('fLogo')) + '</div><div class="b19pv"><div class="b19lg" id="b19pv">' + (o && okU(o.logo_url) ? '<img src="' + esc(o.logo_url) + '" alt="">' : '') + '</div><input type="file" id="b19file" accept="image/*"></div>' +
+    '<div class="fl">' + esc(t('fSort')) + '</div><input name="s" type="number" min="0" max="999" value="' + (o ? (+o.sort || 0) : ORGS.length + 1) + '">' +
+    '<button type="submit" class="btn navy block" style="margin-top:18px">' + esc(t('save')) + '</button></form>');
+  const f = $id('b19form'), fi = $id('b19file');
+  fi.onchange = () => { const x = fi.files && fi.files[0]; if (!x) return; try { const u = URL.createObjectURL(x); $id('b19pv').innerHTML = '<img src="' + u + '" alt="">'; } catch (e) {} };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const name = f.n.value.trim(), file = fi.files && fi.files[0];
+    if (name.length < 2) return toast(t('badName'));
+    if (!o && !file) return toast(t('needLogo'));
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = t('saving');
+    try {
+      let url = o ? o.logo_url : null;
+      if (file) url = await upLogo(file);
+      const row = { name, logo_url: url || null, sort: parseInt(f.s.value, 10) || 0 };
+      const r = o ? await sb.from('intl_orgs').update(row).eq('id', o.id) : await sb.from('intl_orgs').insert(row);
+      if (r.error) throw r.error;
+      bump(); closeM(); toast(t('saved'));
+      if (view === 'orgs') { try { await loadOrgs(); } catch (x) {} drawOrgs(); }
+    } catch (er) {
+      btn.disabled = false; btn.textContent = t('save');
+      toast(er && er.kind === 'img' ? t('eImg') : er && er.kind === 'up' ? t('eUp') : emsg(er));
+    }
+  };
+}
+async function delOrg(id) {
+  if (!confirm(t('confDel'))) return;
+  const r = await sb.from('intl_orgs').delete().eq('id', id);
+  if (r.error) return toast(emsg(r.error));
+  bump(); toast(t('deleted'));
+  try { await loadOrgs(); } catch (e) {} drawOrgs();
+}
+
+// ===== صفحة أعضاء المنظمة =====
+async function pRoster(id) {
+  pageStart('orgs');
+  F = { q: '', only: false }; ROS = []; ROSORG = id;
+  main.innerHTML = '<div class="sec rt" style="padding-top:18px"><div class="b19h"><a class="btn line sm" href="#orgs">' + esc(t('backO')) + '</a></div><div id="b19top">' + loader + '</div></div>';
+  let o = orgById(id);
+  try {
+    const [r1, r2] = await Promise.all([o ? Promise.resolve(null) : sb.rpc('intl_admin_orgs'), sb.rpc('intl_roster', { p_org: id })]);
+    if (r1) { if (r1.error) throw r1.error; ORGS = asObj(r1.data) || []; o = orgById(id); }
+    if (r2.error) throw r2.error;
+    ROS = asObj(r2.data) || [];
+  } catch (e) { const b = $id('b19top'); if (view === 'orgs' && b) b.innerHTML = '<div class="pan c mut">' + esc(emsg(e)) + '</div>'; return; }
+  if (view !== 'orgs' || ROSORG !== id) return;
+  if (!o) { const b = $id('b19top'); if (b) b.innerHTML = '<div class="pan c mut">' + esc(t('eOrg')) + '</div>'; return; }
+  const b = $id('b19top'); if (!b) return;
+  b.innerHTML = '<div class="pan"><div class="b19o"><div class="b19lg">' + (okU(o.logo_url) ? '<img src="' + esc(o.logo_url) + '" alt="">' : '') + '</div><div class="b19i"><b>' + esc(o.name) + '</b><span class="mut" id="b19cnt"></span></div></div></div>' +
+    '<div class="pan b19bx" style="margin-top:12px"><b>' + esc(t('bulkT')) + '</b><p class="mut" style="margin:6px 0 10px;line-height:1.8;font-size:.9rem">' + esc(t('bulkH')) + '</p>' +
+    '<textarea id="b19cards" dir="ltr" placeholder="202537272512&#10;202604030011"></textarea>' +
+    '<button type="button" class="btn gold sm" style="margin-top:10px" data-a="b19bulk">' + esc(t('bulkB')) + '</button><div class="b19res" id="b19res"></div></div>' +
+    '<div style="margin-top:14px"><div class="sr"><input id="b19q" placeholder="' + esc(t('search')) + '" autocomplete="off">' + ic('search', 20) + '</div>' +
+    '<div class="b19fl"><button type="button" class="btn sm" data-a="b19flt" data-v="0" id="b19f0">' + esc(t('fAll')) + '</button><button type="button" class="btn sm" data-a="b19flt" data-v="1" id="b19f1">' + esc(t('fOn')) + '</button></div>' +
+    '<div class="pan" id="b19rl"></div></div>';
+  drawRoster();
+}
+const rrow = m => '<div class="b19r"><span class="b19av">' + (okU(m.avatar_url) ? '<img src="' + esc(m.avatar_url) + '" alt="">' : esc(ini(m.full_name))) + '</span>' +
+  '<div class="b19i"><b>' + esc(m.full_name) + '</b><span class="mut">' + esc(m.card_no || '') + (m.on ? ' · ✓ ' + esc(t('inO')) : '') + '</span></div>' +
+  '<button type="button" class="btn ' + (m.on ? 'no' : 'navy') + ' sm" data-a="b19tg" data-u="' + esc(m.id) + '" data-on="' + (m.on ? 1 : 0) + '">' + esc(t(m.on ? 'rem' : 'add')) + '</button></div>';
+function drawRoster() {
+  const box = $id('b19rl'); if (!box) return;
+  const q = F.q.trim().toLowerCase();
+  let rows = ROS.filter(m => (!F.only || m.on) && (!q || String(m.full_name || '').toLowerCase().includes(q) || String(m.card_no || '').toLowerCase().includes(q)));
+  rows = rows.map((m, i) => [m, i]).sort((a, b) => (b[0].on ? 1 : 0) - (a[0].on ? 1 : 0) || a[1] - b[1]).map(x => x[0]);
+  const more = !q && rows.length > 80; if (more) rows = rows.slice(0, 80);
+  box.innerHTML = rows.length ? rows.map(rrow).join('') + (more ? '<p class="mut b19hint" style="margin:12px 0 0;text-align:center">' + esc(t('moreH')) + '</p>' : '') : '<div class="c mut" style="padding:8px">' + esc(t('noRes')) + '</div>';
+  const n = ROS.filter(m => m.on).length, c = $id('b19cnt'); if (c) c.textContent = nTxt(n);
+  const o = orgById(ROSORG); if (o) o.n = n;
+  [0, 1].forEach(v => { const b = $id('b19f' + v); if (b) { b.classList.toggle('navy', (F.only ? 1 : 0) === v); b.classList.toggle('line', (F.only ? 1 : 0) !== v); } });
+}
+async function toggleMember(uid, on) {
+  const r = await sb.rpc('intl_set', { p_org: ROSORG, p_user: uid, p_on: on });
+  if (r.error) return toast(emsg(r.error));
+  const m = ROS.find(x => x.id === uid); if (m) m.on = on;
+  bump(); drawRoster();
+}
+async function bulkAdd() {
+  const ta = $id('b19cards'), res = $id('b19res'); if (!ta || !res) return;
+  const txt = ta.value.trim(); if (!txt) return toast(t('eNoCards'));
+  res.textContent = '…';
+  const r = await sb.rpc('intl_add_cards', { p_org: ROSORG, p_cards: txt });
+  if (r.error) { res.textContent = ''; return toast(emsg(r.error)); }
+  const d = asObj(r.data) || {}, L = [];
+  L.push('✓ ' + t('rAdded', d.added || 0) + (d.already ? ' — ' + t('rAlready', d.already) : ''));
+  if (d.missing && d.missing.length) L.push('⚠ ' + t('rMissing') + d.missing.slice(0, 15).join('، ') + (d.missing.length > 15 ? '…' : ''));
+  if (d.pending && d.pending.length) L.push('⚠ ' + t('rPending') + d.pending.slice(0, 15).join('، ') + (d.pending.length > 15 ? '…' : ''));
+  res.innerHTML = L.map(x => '<div>' + esc(x) + '</div>').join('');
+  if (d.added) { ta.value = ''; bump(); try { const r2 = await sb.rpc('intl_roster', { p_org: ROSORG }); if (!r2.error) { ROS = asObj(r2.data) || ROS; drawRoster(); } } catch (e) {} }
+}
+
+// ===== تبويب في لوحة الإدارة + عنصر في القائمة =====
+function scanAdmin() {
+  if (!isAdm() || typeof main === 'undefined' || !main || !main.querySelector) return;
+  const tb = main.querySelector('.tabs');
+  if (tb && tb.querySelector('[data-tab]') && !tb.querySelector('[data-b19]')) tb.insertAdjacentHTML('beforeend', '<a href="#orgs" data-b19="1">' + ic('badge', 20) + esc(t('tab')) + '</a>');
+}
+const _dm = window.drawMenu;
+window.drawMenu = function () {
+  _dm.apply(this, arguments);
+  const m = $id('menu'); if (!m || !isAdm()) return;
+  m.querySelectorAll('[data-b19]').forEach(x => x.remove());
+  const after = m.querySelector('[href="#roles"]') || m.querySelector('[href="#team"]') || m.querySelector('[href="#events"]');
+  const h = '<a data-b19="1" href="#orgs">' + esc(t('menu')) + '</a>';
+  if (after) after.insertAdjacentHTML('afterend', h); else m.insertAdjacentHTML('afterbegin', h);
+};
+
+let SCQ = 0;
+function sched() { if (SCQ) return; SCQ = setTimeout(() => { SCQ = 0; try { scanAdmin(); } catch (e) {} }, 120); }
+new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });
+
+// ===== التوجيه =====
+const _r = window.render;
+window.render = async function () {
+  const p = (location.hash || '#home').slice(1).split('/'), v0 = p[0], arg = p[1] || '';
+  if (v0 === 'orgs') {
+    if (typeof me === 'undefined' || !me) return go('#login');
+    if (me.role !== 'admin') return go('#home');
+    return /^[0-9]{1,12}$/.test(arg) ? pRoster(+arg) : pOrgs();
+  }
+  const r = await _r.apply(this, arguments); sched(); return r;
+};
+
+// ===== الأزرار =====
+document.addEventListener('click', e => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-a^="b19"]') : null; if (!el) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const a = el.dataset.a, id = el.dataset.id;
+  if (!isAdm()) return;
+  if (a === 'b19new') return orgModal(null);
+  if (a === 'b19edit') return orgModal(+id);
+  if (a === 'b19del') return delOrg(+id);
+  if (a === 'b19mem') return go('#orgs/' + id);
+  if (a === 'b19tg') return toggleMember(el.dataset.u, el.dataset.on !== '1');
+  if (a === 'b19bulk') return bulkAdd();
+  if (a === 'b19flt') { F.only = el.dataset.v === '1'; return drawRoster(); }
+}, true);
+document.addEventListener('input', e => { const q = e.target; if (q && q.id === 'b19q') { F.q = q.value; drawRoster(); } });
+
+// ===== تشغيل أول مرة =====
+const fixFirst = () => {
+  const v0 = (location.hash || '').slice(1).split('/')[0];
+  if (v0 === 'orgs' && typeof me !== 'undefined' && me && !$id('b19l') && !$id('b19top')) { window.render(); return; }
+  try { if (isAdm()) drawMenu(); } catch (e) {}
+  sched();
+};
+sched();
+setTimeout(fixFirst, 0); setTimeout(fixFirst, 1200); setTimeout(fixFirst, 3000);
+})();
+</script>
+<style id="b19ocss">
+.b19ov{position:absolute;pointer-events:none;z-index:3}
+.b19ov.in{inset:0}
+.b19c{position:absolute;right:5.5%;aspect-ratio:1.25/1;background:#fff;border-radius:14%;box-shadow:0 1px 6px rgba(8,16,40,.35);border:1px solid rgba(11,20,48,.15);display:flex;align-items:center;justify-content:center;padding:2.4%;box-sizing:border-box}
+.b19c img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+</style>
+<script>
+(() => {
+'use strict';
+// ===== الدفعة 19 (ب): ظهور شعارات المنظمات على بطاقة العضوية بجانب شعار LST =====
+if (typeof sb === 'undefined' || typeof main === 'undefined' || typeof esc !== 'function') return;
+if (sb.__b19o) return;
+sb.__b19o = true;
+const $id = id => document.getElementById(id);
+const asObj = x => typeof x === 'string' ? JSON.parse(x) : x;
+const SPH = /^https:\/\/[A-Za-z0-9.-]+\.supabase\.co\/storage\/v1\/object\/public\/(media|avatars)\/[A-Za-z0-9._\/-]+$/;
+const okU = u => SPH.test(u || '') ? u : '';
+let OC = {};
+const CARDRX = /^(بطاقة العضوية|carte (de )?(membre|adh[eé]sion)|membership card)$/i;
+const FIND = ['بطاقة العضوية', 'carte de membre', 'carte membre', 'carte d’adhésion', 'carte d\'adhésion', 'carte d’adhesion', 'membership card'];
+const targetUid = () => {
+  const p = (location.hash || '').slice(1).split('/');
+  if (p[0] === 'u' && /^[0-9a-f-]{36}$/i.test(p[1] || '')) return p[1];
+  return typeof me !== 'undefined' && me ? me.id : null;
+};
+function orgsOf(uid) {
+  if (!uid) return [];
+  const c = OC[uid];
+  if (c && c.rows && Date.now() < c.exp) return c.rows;
+  if (!c || !c.p) {
+    const e = c || (OC[uid] = { rows: [], exp: 0, p: null });
+    e.p = (async () => {
+      let rows = [], ttl = 60000;
+      try {
+        const r = uid === me.id ? await sb.rpc('intl_my_orgs') : await sb.rpc('intl_user_orgs', { p_user: uid });
+        if (r && !r.error) rows = (asObj(r.data) || []).filter(o => okU(o.logo_url)); else ttl = 240000;
+      } catch (x) { ttl = 240000; }
+      e.rows = rows; e.exp = Date.now() + ttl; e.p = null; sched();
+    })();
+  }
+  return c ? c.rows : [];
+}
+function heads() {
+  const out = [];
+  [typeof main !== 'undefined' ? main : null, $id('modal')].forEach(root => {
+    if (!root || !root.textContent) return;
+    const tx = root.textContent.toLowerCase();
+    if (!FIND.some(k => tx.indexOf(k) > -1)) return;
+    root.querySelectorAll('*').forEach(el => {
+      if (el.children.length > 3 || el.closest('.b19ov')) return;
+      const s = (el.textContent || '').trim();
+      if (s.length > 30 || !CARDRX.test(s)) return;
+      if (Array.prototype.some.call(el.children, c => CARDRX.test((c.textContent || '').trim()))) return;
+      out.push(el);
+    });
+  });
+  return out;
+}
+function cardNear(h) {
+  let a = h;
+  for (let up = 0; up < 5 && a && a !== document.body; up++, a = a.parentElement) {
+    let best = null, bs = 9;
+    const cs = a.querySelectorAll('canvas,img,div,section,figure,svg,article');
+    for (let i = 0; i < cs.length; i++) {
+      const c = cs[i];
+      if (c === h || c.contains(h) || h.contains(c) || c.closest('.b19ov')) continue;
+      if (!(h.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+      const r = c.getBoundingClientRect();
+      if (r.width < 140 || r.width > 720 || r.height < 200) continue;
+      const q = r.height / r.width; if (q < 1.38 || q > 1.62) continue;
+      const s = Math.abs(q - 1.5006);
+      if (s < bs - 0.004 || (Math.abs(s - bs) <= 0.004 && best && best.contains(c))) { best = c; bs = s; }
+    }
+    if (best) return best;
+  }
+  return null;
+}
+const sync = (card, ov) => {
+  if (!ov.classList.contains('out')) return;
+  ov.style.left = card.offsetLeft + 'px'; ov.style.top = card.offsetTop + 'px'; ov.style.width = card.offsetWidth + 'px'; ov.style.height = card.offsetHeight + 'px';
+};
+function mount(card, rows) {
+  const key = rows.slice(0, 3).map(o => o.id + ':' + o.logo_url).join('|');
+  let ov = card.__b19;
+  if (ov && ov.isConnected && ov.dataset.k === key) { sync(card, ov); return; }
+  if (ov) ov.remove();
+  card.__b19 = null;
+  if (!rows.length) return;
+  ov = document.createElement('div'); ov.className = 'b19ov'; ov.dataset.k = key;
+  const sh = rows.slice(0, 3), big = sh.length === 1, tops = big ? [4.5] : [4.5, 14.5, 30.5];
+  ov.innerHTML = sh.map((o, i) => '<span class="b19c" style="top:' + tops[i] + '%;width:' + (big ? 21 : 17) + '%" title="' + esc(o.name) + '"><img src="' + esc(o.logo_url) + '" alt="' + esc(o.name) + '"></span>').join('');
+  if (/^(DIV|SECTION|ARTICLE|FIGURE)$/.test(card.tagName)) {
+    if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+    ov.classList.add('in'); card.appendChild(ov);
+  } else {
+    const p = card.parentElement; if (!p) return;
+    if (getComputedStyle(p).position === 'static') p.style.position = 'relative';
+    ov.classList.add('out'); p.appendChild(ov); sync(card, ov);
+    try { new ResizeObserver(() => { if (ov.isConnected) sync(card, ov); }).observe(card); } catch (e) {}
+    if (card.tagName === 'IMG' && !card.complete) card.addEventListener('load', () => sync(card, ov), { once: true });
+  }
+  card.__b19 = ov;
+}
+function scanCards() {
+  document.querySelectorAll('.b19ov.out').forEach(ov => { if (ov.parentElement && !Array.prototype.some.call(ov.parentElement.querySelectorAll('canvas,img,svg'), c => c.__b19 === ov)) ov.remove(); });
+  if (typeof me === 'undefined' || !me) return;
+  const hs = heads(); if (!hs.length) return;
+  const rows = orgsOf(targetUid());
+  hs.forEach(h => { const c = cardNear(h); if (c) mount(c, rows); });
+}
+
+
+let SCQ = 0;
+function sched() { if (SCQ) return; SCQ = setTimeout(() => { SCQ = 0; try { scanCards(); } catch (e) {} }, 120); }
+document.addEventListener('b19change', () => { OC = {}; sched(); });
+new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });
+window.addEventListener('resize', sched);
+sched(); setTimeout(sched, 1200); setTimeout(sched, 3000);
+})();
+</script>
 </body>
 </html>
