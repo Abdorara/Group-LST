@@ -9469,5 +9469,203 @@ window.addEventListener('resize', sched);
 sched(); setTimeout(sched, 1200); setTimeout(sched, 3000);
 })();
 </script>
+<style id="b20css">
+.b20h{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.b20lg{width:112px;height:80px;flex:0 0 auto;background:#fff;border:1px solid rgba(128,128,128,.28);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
+.b20lg img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.b20i{flex:1;min-width:140px}
+.b20i b{display:block;font-size:1.25rem;line-height:1.6;overflow-wrap:anywhere}
+.b20st{display:inline-flex;gap:6px;align-items:center;margin-top:6px;font-size:.92rem;line-height:1.6;padding:5px 12px;border-radius:99px;background:rgba(46,160,90,.16);border:1px solid rgba(46,160,90,.45)}
+.b20ab h3{margin:0 0 10px;font-size:1.05rem}
+.b20ab p{margin:0 0 14px;line-height:2;font-size:1.02rem;overflow-wrap:anywhere}
+.b20ab p:last-child{margin-bottom:0}
+.b20tg{direction:ltr;text-align:center;font-weight:700;font-size:1.05rem;line-height:1.7;color:var(--gold,#d4a72c);padding:4px;overflow-wrap:anywhere}
+.b20ad{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.b20mi{height:18px;width:auto;max-width:36px;vertical-align:middle;margin-inline-end:8px;border-radius:3px;background:#fff;padding:1px 2px;box-sizing:content-box}
+.b20f textarea{width:100%;min-height:130px;box-sizing:border-box;line-height:1.8}
+.b20f textarea.en{direction:ltr;text-align:left}
+.b20f input.en{direction:ltr;text-align:left}
+</style>
+<script>
+(() => {
+'use strict';
+// ===== الدفعة 20: قسم IEEE (قسم خاص بالمنخرطين الذين يضيفهم المشرف) =====
+if (typeof render !== 'function' || typeof sb === 'undefined' || typeof drawShell !== 'function' || typeof ic !== 'function' || typeof drawMenu !== 'function' || typeof main === 'undefined') return;
+if (sb.__b20) return;
+sb.__b20 = true;
+const FR = () => { try { return localStorage.getItem('lst_lang') === 'fr'; } catch (e) { return false; } };
+const T = {
+  pill: ['قسم خاص', 'Section privée'],
+  sub: ['هذا القسم يظهر فقط للاعضاء الذين يضيفهم المشرف.', 'Cette section est visible uniquement pour les membres ajoutés par l’administrateur.'],
+  subA: ['قسم خاص: يظهر للاعضاء الذين تضيفهم انت فقط (وتراه انت كمشرف).', 'Section privée : visible uniquement pour les membres que vous ajoutez (et pour vous, administrateur).'],
+  about: ['عن المنظمة', 'À propos'], noAbout: ['لم يضف تعريف لهذا القسم بعد.', 'Aucune description pour le moment.'],
+  member: n => ['✓ انت منخرط في ' + n, '✓ Vous êtes membre de ' + n], viewer: n => ['عرض المشرف · ' + n + ' منخرط', 'Vue administrateur · ' + n + ' membre(s)'],
+  editAbout: ['✎ تعديل التعريف', '✎ Modifier la description'], manage: ['إدارة الأعضاء', 'Gérer les membres'], logoName: ['الاسم والشعار', 'Nom et logo'],
+  home: ['← الرئيسية', '← Accueil'],
+  mT: ['✎ تعريف القسم', '✎ Description de la section'], fAr: ['التعريف بالعربية', 'Description en arabe'], fFr: ['التعريف بالفرنسية', 'Description en français'],
+  fEn: ['التعريف بالانجليزية', 'Description en anglais'], fTag: ['الشعار النصي (سطر واحد)', 'Slogan (une ligne)'],
+  hintF: ['اترك سطرا فارغا بين الفقرات. اللغة الفارغة تعرض بدلها لغة اخرى.', 'Laissez une ligne vide entre les paragraphes. Une langue vide affiche une autre langue.'],
+  save: ['حفظ', 'Enregistrer'], saving: ['جار الحفظ…', 'Enregistrement…'], saved: ['تم الحفظ ✓', 'Enregistré ✓'],
+  eNA: ['هذه الصفحة غير متاحة لك.', 'Cette page ne vous est pas accessible.'], eSql: ['نفذ SQL الدفعة 20 أولا', 'Exécutez d’abord le SQL du lot 20'],
+  eLong: ['النص طويل جدا (الحد 4000 حرف)', 'Texte trop long (4000 caractères max.)'], eFail: ['تعذر التنفيذ، حاول مرة أخرى', 'Échec, réessayez']
+};
+const t = (k, a) => { const v = T[k], arr = typeof v === 'function' ? v(a) : (v || [k, k]); return arr[FR() ? 1 : 0]; };
+const $id = id => document.getElementById(id);
+const asObj = x => typeof x === 'string' ? JSON.parse(x) : x;
+const asArr = x => { const v = asObj(x); return Array.isArray(v) ? v : []; };
+const SPH = /^https:\/\/[A-Za-z0-9.-]+\.supabase\.co\/storage\/v1\/object\/public\/(media|avatars)\/[A-Za-z0-9._\/-]+$/;
+const okU = u => SPH.test(u || '') ? u : '';
+const meOk = () => typeof me !== 'undefined' && !!me && !!me.id;
+const isAdm = () => meOk() && me.role === 'admin';
+const go = h => { if (typeof nav === 'function') return nav(h); location.hash = h; };
+const closeX = '<button class="ib" data-a="mx" style="position:absolute;left:14px;top:14px;font-size:1.2rem">✕</button>';
+const closeM = () => { const m = $id('modal'); if (m) m.style.display = 'none'; };
+const emsg = e => {
+  const m = (e && e.message) || '';
+  if (/not allowed|org not found/.test(m)) return t('eNA');
+  if (/does not exist|schema cache|Could not find|PGRST202|42883|42P01/i.test(m)) return t('eSql');
+  if (/too long/.test(m)) return t('eLong');
+  return t('eFail');
+};
+
+// ===== اقسام العضو (للقائمة) =====
+let SEC = null, SECU = null, SECEXP = 0, SECP = null;
+function loadSections(force) {
+  const uid = meOk() ? me.id : null;
+  if (SECU !== uid) { SEC = null; SECEXP = 0; SECU = uid; }
+  if (!uid) return Promise.resolve([]);
+  if (!force && SEC && Date.now() < SECEXP) return Promise.resolve(SEC);
+  if (SECP && !force) return SECP;
+  const p = (async () => {
+    let list = [], ttl = 60000;
+    try { const r = await sb.rpc('intl_my_sections'); if (r.error) throw r.error; list = asArr(r.data); } catch (e) { list = []; ttl = 240000; }
+    if (SECU === uid) { SEC = list; SECEXP = Date.now() + ttl; }
+    if (SECP === p) SECP = null;
+    return list;
+  })();
+  SECP = p;
+  return p;
+}
+function paintMenu() {
+  const m = $id('menu'); if (!m) return;
+  m.querySelectorAll('[data-b20]').forEach(x => x.remove());
+  if (!meOk() || !SEC || !SEC.length || SECU !== me.id) return;
+  const h = SEC.filter(o => o && /^[0-9]{1,12}$/.test(String(o.id))).map(o => '<a data-b20="1" href="#org/' + o.id + '">' +
+    (okU(o.logo_url) ? '<img class="b20mi" src="' + esc(o.logo_url) + '" alt="">' : '') + esc(o.name) + '</a>').join('');
+  const after = m.querySelector('[data-b19]') || m.querySelector('[href="#roles"]') || m.querySelector('[href="#team"]') || m.querySelector('[href="#events"]');
+  if (after) after.insertAdjacentHTML('afterend', h); else m.insertAdjacentHTML('beforeend', h);
+}
+const refreshMenu = force => { if (!meOk()) return; loadSections(force).then(() => { try { paintMenu(); } catch (e) {} }); };
+const _dm = window.drawMenu;
+window.drawMenu = function () {
+  const r = _dm.apply(this, arguments);
+  try { paintMenu(); refreshMenu(false); } catch (e) {}
+  return r;
+};
+document.addEventListener('b19change', () => { SECEXP = 0; refreshMenu(true); });
+
+// ===== صفحة القسم =====
+let ORG = null, CUR = 0;
+const pageStart = () => {
+  if (typeof leaveChat === 'function') leaveChat();
+  const mn = $id('menu'); if (mn) mn.style.display = 'none'; closeM();
+  view = 'org20'; drawShell(); window.scrollTo(0, 0); const pb = $id('pinbar'); if (pb) pb.hidden = true;
+};
+async function pOrg(id) {
+  CUR = id; ORG = null;
+  pageStart();
+  main.innerHTML = '<div id="b20pg"><div class="sec rt" style="padding-top:18px">' + loader + '</div></div>';
+  let o;
+  try { const r = await sb.rpc('intl_org_view', { p_org: id }); if (r.error) throw r.error; o = asObj(r.data); if (!o || typeof o !== 'object') throw new Error('not allowed'); }
+  catch (e) {
+    if (view !== 'org20' || CUR !== id) return;
+    const b = $id('b20pg'); if (b) b.innerHTML = '<div class="sec rt" style="padding-top:18px"><div class="pan c mut">' + esc(emsg(e)) + '</div><div class="c" style="margin-top:12px"><a class="btn line sm" href="#home">' + esc(t('home')) + '</a></div></div>';
+    return;
+  }
+  if (view !== 'org20' || CUR !== id) return;
+  ORG = o; drawOrg();
+}
+const aboutOf = o => {
+  const ar = o.about_ar, fr = o.about_fr, en = o.about_en;
+  return String((FR() ? (fr || en || ar) : (ar || en || fr)) || '').trim();
+};
+function drawOrg() {
+  const o = ORG, b = $id('b20pg'); if (!b || !o) return;
+  const adm = isAdm(), name = String(o.name || '');
+  const paras = aboutOf(o).split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  const tag = String(o.tagline || '').trim();
+  const logo = okU(o.logo_url);
+  let st = '';
+  if (o.is_member) st = '<span class="b20st">' + esc(t('member', name)) + '</span>';
+  else if (adm) st = '<span class="b20st" style="background:rgba(120,140,200,.14);border-color:rgba(120,140,200,.4)">' + esc(t('viewer', +o.n || 0)) + '</span>';
+  b.innerHTML = '<section class="dark ph"><span class="pill">' + ic('badge', 18) + ' ' + esc(t('pill')) + '</span><h1>' + esc(name) + '</h1><p>' + esc(t(adm ? 'subA' : 'sub')) + '</p></section>' +
+    '<div class="sec rt" style="padding-top:14px">' +
+    '<div class="pan"><div class="b20h">' + (logo ? '<div class="b20lg"><img src="' + esc(logo) + '" alt=""></div>' : '') +
+    '<div class="b20i"><b>' + esc(name) + '</b>' + st + '</div></div></div>' +
+    '<div class="pan b20ab"><h3>' + esc(t('about')) + '</h3>' + (paras.length ? paras.map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('') : '<p class="mut">' + esc(t('noAbout')) + '</p>') + '</div>' +
+    (tag ? '<div class="pan"><div class="b20tg">' + esc(tag) + '</div></div>' : '') +
+    (adm ? '<div class="b20ad"><button type="button" class="btn gold sm" data-a="b20edit">' + esc(t('editAbout')) + '</button>' +
+      (sb.__b19 ? '<a class="btn navy sm" href="#orgs/' + (+o.id) + '">' + esc(t('manage')) + '</a><a class="btn line sm" href="#orgs">' + esc(t('logoName')) + '</a>' : '') + '</div>' : '') +
+    '</div>';
+}
+
+// ===== تعديل التعريف (للمشرف) =====
+function aboutModal() {
+  const o = ORG; if (!o) return;
+  const m = $id('modal'); if (!m) return;
+  m.innerHTML = '<div class="box">' + closeX + '<div class="b20f"><h3 style="margin:0 0 6px;padding-inline-end:36px">' + esc(t('mT')) + '</h3>' +
+    '<p class="mut" style="margin:0 0 8px;font-size:.88rem;line-height:1.8">' + esc(t('hintF')) + '</p><form id="b20form">' +
+    '<div class="fl">' + esc(t('fAr')) + '</div><textarea name="ar" maxlength="4000"></textarea>' +
+    '<div class="fl">' + esc(t('fFr')) + '</div><textarea name="fr" maxlength="4000"></textarea>' +
+    '<div class="fl">' + esc(t('fEn')) + '</div><textarea name="en" class="en" maxlength="4000"></textarea>' +
+    '<div class="fl">' + esc(t('fTag')) + '</div><input name="tg" class="en" maxlength="200" style="width:100%;box-sizing:border-box">' +
+    '<button type="submit" class="btn navy block" style="margin-top:18px">' + esc(t('save')) + '</button></form></div></div>';
+  m.style.display = 'flex';
+  const f = $id('b20form');
+  f.ar.value = o.about_ar || ''; f.fr.value = o.about_fr || ''; f.en.value = o.about_en || ''; f.tg.value = o.tagline || '';
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = t('saving');
+    const v = { ar: f.ar.value.trim(), fr: f.fr.value.trim(), en: f.en.value.trim(), tg: f.tg.value.trim() };
+    const r = await sb.rpc('intl_set_about', { p_org: o.id, p_ar: v.ar, p_fr: v.fr, p_en: v.en, p_tag: v.tg });
+    if (r.error) { btn.disabled = false; btn.textContent = t('save'); return toast(emsg(r.error)); }
+    o.about_ar = v.ar || null; o.about_fr = v.fr || null; o.about_en = v.en || null; o.tagline = v.tg || null;
+    closeM(); toast(t('saved'));
+    if (view === 'org20' && CUR === +o.id) drawOrg();
+  };
+}
+
+// ===== التوجيه والازرار =====
+const _r = window.render;
+window.render = async function () {
+  const p = (location.hash || '#home').slice(1).split('/'), v0 = p[0], arg = p[1] || '';
+  if (v0 === 'org') {
+    if (!meOk()) return go('#login');
+    if (!/^[0-9]{1,12}$/.test(arg)) return go('#home');
+    return pOrg(+arg);
+  }
+  const r = await _r.apply(this, arguments); sched(); return r;
+};
+document.addEventListener('click', e => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-a^="b20"]') : null; if (!el) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (el.dataset.a === 'b20edit' && isAdm()) aboutModal();
+}, true);
+
+// ===== مراقبة اعادة رسم القائمة + تشغيل اول مرة =====
+let SCQ = 0;
+function sched() {
+  if (SCQ) return;
+  SCQ = setTimeout(() => { SCQ = 0; try { const m = $id('menu'); if (m && SEC && SEC.length && meOk() && !m.querySelector('[data-b20]')) paintMenu(); } catch (e) {} }, 150);
+}
+new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });
+const fixFirst = () => {
+  const v0 = (location.hash || '').slice(1).split('/')[0];
+  if (v0 === 'org' && meOk() && !$id('b20pg')) { window.render(); return; }
+  refreshMenu(false);
+};
+setTimeout(fixFirst, 0); setTimeout(fixFirst, 1200); setTimeout(fixFirst, 3000);
+})();
+</script>
 </body>
 </html>
