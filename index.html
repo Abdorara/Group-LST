@@ -9667,5 +9667,113 @@ const fixFirst = () => {
 setTimeout(fixFirst, 0); setTimeout(fixFirst, 1200); setTimeout(fixFirst, 3000);
 })();
 </script>
+<style id="b21css">
+.b21n{margin:12px 0 0;font-size:.88rem;line-height:1.8;padding:6px 12px;border-radius:12px;background:rgba(212,167,44,.12);border:1px solid rgba(212,167,44,.4)}
+.b21t{direction:ltr;text-align:center;font-weight:700;color:var(--gold,#d4a72c);margin:12px 0 0;line-height:1.7;font-size:.95rem;overflow-wrap:anywhere}
+</style>
+<script>
+(() => {
+'use strict';
+// ===== الدفعة 21: قسم IEEE (لجنة مثل باقي الاقسام، العضوية فيه بمنحك انت فقط) =====
+if (typeof COMMS === 'undefined' || !Array.isArray(COMMS) || typeof render !== 'function') return;
+if (window.__b21) return;
+window.__b21 = true;
+const K = 'ieee';
+const FRL = (() => { try { return localStorage.getItem('lst_lang') === 'fr'; } catch (e) { return false; } })();
+
+const TXT = FRL ? {
+  t: 'Département IEEE',
+  d: 'L’IEEE (Institute of Electrical and Electronics Engineers) est une organisation professionnelle mondiale à but non lucratif, dédiée à l’avancement de la technologie et de l’innovation. Elle réunit des ingénieurs, des chercheurs, des étudiants et des passionnés de technologie du monde entier afin de promouvoir la recherche scientifique, partager les connaissances, développer les compétences techniques et encourager l’innovation à travers des projets, des ateliers, des conférences et des compétitions.',
+  note: 'L’adhésion à ce département se fait uniquement sur décision de l’administration.',
+  sum: 'Missions du département',
+  tasks: ['Promouvoir la recherche scientifique', 'Partager les connaissances et les expériences', 'Développer les compétences techniques', 'Encourager l’innovation par les projets', 'Organiser des ateliers, des conférences et des compétitions'],
+  guard: 'Le chef du département IEEE n’est pas encore activé : modifiez la ligne const HORD du bloc du lot 4 (voir les instructions), puis réessayez'
+} : {
+  t: 'قسم IEEE',
+  d: 'IEEE (معهد مهندسي الكهرباء والإلكترونيات) منظمة مهنية عالمية غير ربحية، تعمل على النهوض بالتكنولوجيا ودعم الابتكار. تجمع المهندسين والباحثين والطلبة وعشاق التكنولوجيا من مختلف أنحاء العالم، لتشجيع البحث العلمي وتبادل المعرفة وتطوير المهارات التقنية وتحفيز الابتكار، من خلال المشاريع وورشات العمل والمؤتمرات والمسابقات.',
+  note: 'العضوية في هذا القسم بقرار من الإدارة فقط.',
+  sum: 'مهام القسم',
+  tasks: ['تشجيع البحث العلمي', 'تبادل المعرفة والخبرات', 'تطوير المهارات التقنية', 'تحفيز الابتكار عبر المشاريع', 'تنظيم ورشات العمل والمؤتمرات والمسابقات'],
+  guard: 'لم يكتمل تفعيل رئاسة قسم IEEE: يجب تعديل السطر const HORD في كتلة الدفعة 4 (انظر التعليمات) ثم إعادة المحاولة'
+};
+const TAG = 'IEEE: Advancing Technology for Humanity.';
+
+let added = false;
+if (!COMMS.some(c => c.k === K)) { COMMS.push({ k: K, t: TXT.t, i: 'rocket', d: TXT.d }); added = true; }
+const esc2 = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ===== 1) لا يظهر في نموذج الانضمام: العضو الجديد لا يختاره، المشرف يمنحه =====
+const hideJoin = () => {
+  document.querySelectorAll('input[name="comm"][value="' + K + '"]').forEach(i => { const l = i.closest('label'); (l || i).remove(); });
+};
+
+// ===== 2) بطاقة القسم في الصفحة الرئيسية: ملاحظة + مهام + شعار IEEE النصي =====
+const decorate = () => {
+  try {
+    const idx = COMMS.findIndex(c => c.k === K); if (idx < 0) return;
+    document.querySelectorAll('.cards').forEach(box => {
+      const cards = Array.from(box.children).filter(e => e.classList.contains('cd'));
+      if (cards.length !== COMMS.length || cards.some(e => e.querySelector('.ico.g'))) return;
+      const el = cards[idx]; if (!el || el.querySelector('.b21n')) return;
+      el.insertAdjacentHTML('beforeend',
+        '<div class="b21t">' + esc2(TAG) + '</div>' +
+        '<details class="tk8"><summary>' + esc2(TXT.sum) + '</summary><ul>' + TXT.tasks.map(x => '<li>' + esc2(x) + '</li>').join('') + '</ul></details>' +
+        '<div class="b21n">' + esc2(TXT.note) + '</div>');
+    });
+  } catch (e) { console.error(e); }
+};
+
+// ===== 3) عدد الاقسام في نصوص الموقع =====
+const RULES = FRL ? [
+  [/\b(Trois|Quatre)\s+comités/, 'Cinq comités'],
+  [/\bdes\s+(trois|quatre)\s+départements\b/, 'des cinq départements']
+] : [
+  [/(ثلاث|أربع)\s+لجان/, 'خمس لجان'],
+  [/الأقسام\s+(الثلاثة|الأربعة)/, 'الأقسام الخمسة']
+];
+const fixNode = n => {
+  try {
+    const t = n.data; if (!t || t.length < 4) return;
+    const p = n.parentElement; if (!p || p.closest('[data-nofr],textarea,script,style')) return;
+    for (const [re, to] of RULES) { if (re.test(t)) { n.data = t.replace(re, to); return; } }
+  } catch (e) {}
+};
+const fixTree = root => {
+  if (!root) return;
+  if (root.nodeType === 3) return fixNode(root);
+  if (root.nodeType !== 1) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) fixNode(n);
+};
+
+// ===== 4) حارس رئاسة القسم: يحتاج تعديل السطر const HORD، والا ضاعت الرئاسة بصمت =====
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (!f || f.id !== 'rlf') return;
+  const o = f.querySelector('input[name="h"][value="' + K + '"]');
+  if (!o || !o.checked || o.disabled) return;
+  const sl = f.elements.c;
+  if (sl && sl.querySelector('option[value="' + K + '"]') && !sl.querySelector('option[value=""]')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  toast(TXT.guard);
+}, true);
+
+// ===== التشغيل =====
+let tm = 0;
+const kick = () => { if (!tm) tm = setTimeout(() => { tm = 0; hideJoin(); decorate(); }, 20); };
+const _render = window.render;
+window.render = async function () { const r = await _render.apply(this, arguments); hideJoin(); decorate(); return r; };
+new MutationObserver(ms => {
+  hideJoin();
+  for (const x of ms) { if (x.type === 'characterData') fixNode(x.target); else x.addedNodes.forEach(fixTree); }
+  kick();
+}).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+const m = typeof main !== 'undefined' ? main : document.getElementById('main');
+if (added && m && m.querySelector('.cards, input[name="comm"], #fc, #mc, #tkc')) {
+  try { Promise.resolve(window.render()).catch(() => {}); } catch (e) {}
+}
+hideJoin(); decorate(); fixTree(document.body);
+})();
+</script>  
 </body>
 </html>
